@@ -1,0 +1,181 @@
+{
+  "name": "Gmail Text Classifier",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "b192510d-a3d9-4dd2-b2db-41a93cffb08f",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IBdDHY9UZOF871vJ",
+          "name": "abeshrahman554@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.text }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "Priority",
+              "description": "Classify any text that contains urgency, deadlines, critical issues, required approvals, or items that need immediate or timely review as Urgent/Needs Review"
+            },
+            {
+              "category": "Spam",
+              "description": "Classify messages as Drafts if they are unfinished, saved for later, lack a clear recipient or final intent, or appear to be work-in-progress text not yet sent"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "73e8ed08-f21e-441c-956c-e78b7bea527d",
+      "name": "Text Classifier"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        80
+      ],
+      "id": "da551645-d2a3-42f1-b411-055eed1cba60",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "r6hIxyumB6xst3zQ",
+          "name": "abeshrahman554@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_3681307908747552039"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        -192
+      ],
+      "id": "d98596bc-8591-4578-ae2d-25e8ba1fcbd3",
+      "name": "Priority Email",
+      "webhookId": "2a16436a-889b-4513-bbc4-16d987956fd9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IBdDHY9UZOF871vJ",
+          "name": "abeshrahman554@gmail.com"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_1"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "1fb2d84e-f091-4e65-88f1-2357c849a33b",
+      "name": "Spam Email",
+      "webhookId": "3c5129d8-38de-4928-adc7-a7de128191a9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "IBdDHY9UZOF871vJ",
+          "name": "abeshrahman554@gmail.com"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Text Classifier",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Classifier": {
+      "main": [
+        [
+          {
+            "node": "Priority Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Spam Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "9b10d475-3b55-4fc6-9759-e474dbbfe356",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8aa7a6b00703250dcbefcb510baac06d8bd02203b4f9c49a6f275db8e3adde34"
+  },
+  "id": "tLmFFPNqAkKp77N8clfgY",
+  "tags": []
+}
